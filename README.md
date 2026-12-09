@@ -1,2 +1,1 @@
-# MultilayerPerceptronWithCIFAR100
-MLP model from scratch trained on CIFAR100 dataset for school project.
+This was a school project that the main point was to learn how to improve a model's accuracy, even if this model is not suited for the dataset, and the expected accuracy was around 40%. My model was able to achieve about 35% to 38%. I included two text files about my documentation when I was working on improving its accuracy.
