@@ -1,0 +1,76 @@
+For the report:
+ A written report for this assignment:
+    Explain what you have done
+    Report the best performance on the test set (in terms of accuracy)
+    Report the best model architecture and hyperparameter setting
+    The code
+
+
+All these changes happened chronologically
+
+# Baseline neural network
+self.layers = nn.Sequential(
+      nn.Linear(3 * 32 * 32, 4096),
+      nn.ReLU(),
+      nn.Linear(4096, 2048),
+      nn.ReLU(),
+      nn.Linear(2048, 100)
+    )
+
+# Baseline model was overfitted, my first choice was to add data augmentation.
+from torchvision.transforms import ToTensor, Compose, RandomHorizontalFlip, RandomCrop
+dataAugmentation = Compose([
+  RandomCrop(size=32, padding=3),
+  RandomHorizontalFlip(),
+  ToTensor(),
+])
+
+#Next I used adamax optimizer, raised performance
+
+# Tried adding random rotation, lowers performance
+# Added normalization, better performance but becomes overfitted again
+trainDataAugmentation = Compose([
+  RandomCrop(size=32, padding=3),
+  RandomHorizontalFlip(),
+  ToTensor(),
+  Normalize(mean=(0.5071, 0.4867, 0.4408), std=(0.2675, 0.2565, 0.2761)),
+])
+testDataAugmentation = Compose([
+  ToTensor(),
+  Normalize(mean=(0.5071, 0.4867, 0.4408), std=(0.2675, 0.2565, 0.2761)),
+])
+# Tried adding dropout, then augmentation, lowering neurons, none fix overfitting
+# Tried ReduceLROnPlateau, did not affect performance much
+# Tried learning rate scheduler step every epoch, lowered train a bit but raised test to 30% accuracy
+scheduler = torch.optim.lr_scheduler.StepLR(
+    optimizer,
+    step_size=10,
+    gamma=0.5
+)
+#Tried dropout with 0.4 probability: reduced overfitting a fair amount, but lowered test accuracy to about 27%
+self.layers = nn.Sequential(
+      nn.Linear(3 * 32 * 32, 2048),
+      nn.ReLU(),
+      nn.Dropout(0.4),
+      nn.Linear(2048, 1024),
+      nn.ReLU(),
+      nn.Dropout(0.4),
+      nn.Linear(1024, 100)
+    )
+#Weight decay did nothing, changing the gamma parameter in the learning scheduler did nothing
+#Batch normalization did it!
+self.layers = nn.Sequential(
+      nn.Linear(3 * 32 * 32, 2048),
+      nn.BatchNorm1d(2048),
+      nn.ReLU(),
+      nn.Dropout(0.4),
+      nn.Linear(2048, 1024),
+      nn.BatchNorm1d(1024),
+      nn.ReLU(),
+      nn.Dropout(0.4),
+      nn.Linear(1024, 100)
+    )
+#Swapped to back to adam optimizer, raised test accuracy one percent
+optimizer = torch.optim.AdamW(model.parameters(), lr=learningRate)
+
+#dropout to at 0.2 with 128 batch size increased performance a bit
